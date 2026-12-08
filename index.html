@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Facebook Dragon - Buttons Fixed For Acode</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f0f2f5;padding-bottom:80px}
+.fb-header{background:#1877f2;color:#fff;padding:10px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.fb-logo{font-size:19px;font-weight:900;white-space:nowrap}
+.fb-logo span{background:#ff6600;color:#000;font-size:10px;padding:2px 5px;border-radius:4px}
+.page{display:none;max-width:600px;margin:0 auto}
+.page.active{display:block}
+.fb-card{background:#fff;border-radius:8px;margin:8px;padding:12px}
+.stories{display:flex;gap:8px;overflow-x:auto;padding:8px;background:#fff}
+.story{width:105px;height:160px;border-radius:10px;flex-shrink:0;background:#1877f2;color:#fff;display:flex;align-items:flex-end;padding:8px;font-weight:700;font-size:12px}
+.story2{background:#ff6600}
+.story3{background:#0a7e07}
+input,textarea,select{width:100%;padding:12px;background:#f0f2f5;border:none;border-radius:20px;margin:5px 0}
+.btn{background:#1877f2;color:#fff;border:none;padding:12px;width:100%;border-radius:6px;font-weight:700;margin-top:8px}
+.btn-orange{background:#ff6600}
+.btn-green{background:#0a7e07}
+.btn-red{background:red}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:6px 0;overflow-x:auto;z-index:100}
+.nav a,.nav button{border:none;background:none;font-size:10px;color:#65676b;padding:6px;text-decoration:none;text-align:center;flex-shrink:0}
+.nav a.active,.nav button.active{color:#1877f2}
+.vid{width:100%;height:220px;background:#000;border-radius:10px}
+.img{width:100%;border-radius:8px}
+.dl{display:block;text-align:center;background:#000;color:#fff;padding:10px;border-radius:20px;text-decoration:none;font-weight:700;margin-top:8px}
+.small{font-size:11px;color:#888}
+.like-row{display:flex;justify-content:space-between;border-top:1px solid #eee;border-bottom:1px solid #eee;padding:8px 0;margin-top:8px;color:#65676b;font-size:13px;font-weight:600}
+.cmt{background:#f0f2f5;padding:8px 12px;border-radius:18px;margin:6px 0;font-size:13px}
+.err{background:#ffebee;color:red;padding:10px;margin:8px;border-radius:8px;font-size:12px;display:none}
+</style>
+</head>
+<body>
+
+<div id="errBox" class="err"></div>
+
+<div class="fb-header"><div class="fb-logo">facebook <span>DRAGON</span></div><div id="fbStatus" style="background:#ff6600;color:#000;padding:3px 8px;border-radius:12px;font-size:10px">Offline</div></div>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<div class="stories">
+<div class="story" onclick="go('create')">+ Create Story</div>
+<div class="story story2">Pst. Louis</div>
+<div class="story story3">SUG Election</div>
+</div>
+<div class="fb-card"><button onclick="go('create')" style="width:100%;background:#f0f2f5;border:none;padding:10px;border-radius:20px">What's on your mind? Create business...</button></div>
+<div class="fb-card" style="display:flex;gap:8px;text-align:center">
+<div style="flex:1" onclick="go('images')"><b>🖼️ Images</b></div>
+<div style="flex:1" onclick="go('videos')"><b>🎬 Videos</b></div>
+<div style="flex:1" onclick="go('business')"><b>🛒 Market</b></div>
+</div>
+<div class="fb-card"><b>🏠 Home Feed</b> <span class="small">Image + Video + Business</span></div>
+<div id="homeFeed"><div class="fb-card">Loading feed... If this stay, tap Home again.</div></div>
+</div>
+
+<!-- BIZ -->
+<div id="business" class="page"><div class="fb-card"><h3>Marketplace</h3></div><div id="bizList"></div></div>
+
+<!-- IMAGES -->
+<div id="images" class="page">
+<div class="fb-card"><h3>🖼️ Images - Upload + Download + Like + Comment + WhatsApp + Call</h3>
+<label>Image Title</label><input id="imgTitle" placeholder="My Car">
+<label>Pick Image</label><input type="file" id="imgFile" accept="image/*" onchange="previewImage(this)">
+<div id="imgPreview"></div>
+<button class="btn btn-orange" onclick="uploadImage()">UPLOAD IMAGE - Show For Home</button>
+<label>Or Image Link</label><input id="imgUrl" placeholder="https://...jpg">
+<button class="btn" onclick="postImageLink()">POST IMAGE LINK</button>
+</div><div id="imageFeed"></div>
+</div>
+
+<!-- VIDEOS -->
+<div id="videos" class="page">
+<div class="fb-card"><h3>🎬 Videos - Upload + Download + Like + Comment + WhatsApp + Call</h3>
+<label>Video Title</label><input id="vTitle" placeholder="My Shop Warri">
+<label>Pick Video</label><input type="file" id="vFile" accept="video/*" onchange="previewVideo(this)">
+<div id="vPreview"></div>
+<button class="btn btn-orange" onclick="uploadVideo()">UPLOAD VIDEO - Show For Home</button>
+<label>Or YouTube Link</label><input id="vUrl" placeholder="https://youtube.com/watch?v=...">
+<button class="btn" onclick="postVideoLink()">POST YOUTUBE LINK</button>
+</div><div id="videoFeed"></div>
+</div>
+
+<!-- CREATE -->
+<div id="create" class="page"><div class="fb-card"><h3>Create Business</h3>
+<label>Business Name</label><input id="bName" placeholder="Love car">
+<label>Address</label><input id="bAddress" placeholder="Warri">
+<label>Phone</label><input id="bPhone" placeholder="080...">
+<label>What you sell?</label><textarea id="bDesc" placeholder="Car brand"></textarea>
+<label>Price</label><input id="bPrice" placeholder="8m per car">
+<button class="btn btn-green" onclick="createBiz()">CREATE - Show For Home</button>
+<p>Opay: 9163247606 - Louis</p>
+</div></div>
+
+<div id="search" class="page"><div class="fb-card"><input id="q" onkeyup="doSearch()" placeholder="Search..."></div><div id="searchRes"></div></div>
+<div id="chat" class="page"><div class="fb-card"><b>Messenger</b></div><div class="fb-card" id="chatBox">No chats yet</div><div class="fb-card" style="display:flex;gap:8px"><input id="chatInput" placeholder="Aa..."><button onclick="sendChat()" style="background:#0084ff;color:#fff;border:none;padding:0 18px;border-radius:20px">Send</button></div></div>
+<div id="follow" class="page"><div class="fb-card"><b>People You May Know</b></div><div id="followList"></div></div>
+<div id="admin" class="page"><div class="fb-card" id="adminLoginCard" style="text-align:center"><h3>Admin</h3><input id="adminPass" type="password" placeholder="2026"><button class="btn" onclick="adminLogin()">Login 2026</button><p id="adminErr" style="color:red"></p></div><div id="adminPanel" style="display:none"><div class="fb-card"><b>Admin Panel</b></div><div id="adminList"></div></div></div>
+
+<!-- NAV - USES <a> + onclick, SO E GO WORK EVEN IF JS PARTIAL FAIL -->
+<nav class="nav">
+<a href="#home" onclick="go('home');return false;" id="nav-home" class="active">Home</a>
+<a href="#business" onclick="go('business');return false;" id="nav-business">Biz</a>
+<a href="#images" onclick="go('images');return false;" id="nav-images">Images</a>
+<a href="#videos" onclick="go('videos');return false;" id="nav-videos">Videos</a>
+<a href="#create" onclick="go('create');return false;" id="nav-create">Create</a>
+<a href="#search" onclick="go('search');return false;" id="nav-search">Search</a>
+<a href="#chat" onclick="go('chat');return false;" id="nav-chat">Chat</a>
+<a href="#follow" onclick="go('follow');return false;" id="nav-follow">Follow</a>
+<a href="#admin" onclick="go('admin');return false;" id="nav-admin">Menu</a>
+</nav>
+
+<script>
+// SHOW JS ERROR FOR SCREEN - SO WE NO GUESS AGAIN
+window.onerror = function(msg, url, line){
+  var b = document.getElementById('errBox');
+  if(b){ b.style.display='block'; b.innerHTML = 'JS Error: ' + msg + ' - Line ' + line + '<br>Copy this error send to me.'; }
+  return false;
+};
+function showError(m){ var b=document.getElementById('errBox'); if(b){ b.style.display='block'; b.innerHTML=m; } }
+
+// SIMPLE STORAGE - NO CRASH IF localStorage BLOCKED FOR ACODE PREVIEW
+var DB = {biz:[], chat:[], videos:[], images:[], likes:{}, comments:{}};
+function loadDB(){
+  try{
+    var s = localStorage.getItem('dragonFBALL');
+    if(s){ var d = JSON.parse(s); if(d.biz) DB.biz=d.biz; if(d.videos) DB.videos=d.videos; if(d.images) DB.images=d.images; if(d.chat) DB.chat=d.chat; if(d.likes) DB.likes=d.likes; if(d.comments) DB.comments=d.comments; }
+  }catch(e){ showError('Storage blocked by Acode Preview - Use Open in Browser > Chrome. Error: '+e.message); }
+}
+function saveDB(){
+  try{ localStorage.setItem('dragonFBALL', JSON.stringify(DB)); }catch(e){ /* Preview block, still render */ }
+}
+loadDB();
+
+var tempVideo=""; var tempVideoName="video.mp4";
+var tempImage=""; var tempImageName="image.jpg";
+var OWNER_WA="2349163247606";
+var OWNER_PHONE="09163247606";
+
+// NAV - SIMPLEST POSSIBLE, NO QUERYSELECTOR CRASH
+function go(p){
+  var ids = ['home','business','images','videos','create','search','chat','follow','admin'];
+  for(var i=0;i<ids.length;i++){
+    var el = document.getElementById(ids[i]);
+    if(el) el.style.display = (ids[i]===p ? 'block' : 'none');
+    var nav = document.getElementById('nav-'+ids[i]);
+    if(nav) nav.style.color = (ids[i]===p ? '#1877f2' : '#65676b');
+  }
+  window.scrollTo(0,0);
+}
+function showPage(p){ go(p); }
+
+function getEmbed(u){
+  u=u.trim();
+  if(u.indexOf("youtube.com/watch?v=")!==-1) return "https://www.youtube.com/embed/"+u.split("watch?v=")[1].split("&")[0];
+  if(u.indexOf("youtu.be/")!==-1) return "https://www.youtube.com/embed/"+u.split("youtu.be/")[1].split("?")[0];
+  return u;
+}
+function esc(s){
+  s=s||""; s=s.split("&").join("&amp;"); s=s.split("<").join("&lt;"); s=s.split(">").join("&gt;");
+  return s;
+}
+function getLikes(id){ return DB.likes[id]||0; }
+function getComments(id){ return DB.comments[id]||[]; }
+function likePost(id){
+  if(DB.likes[id+'_liked']){ DB.likes[id]--; delete DB.likes[id+'_liked']; } else { DB.likes[id]=(DB.likes[id]||0)+1; DB.likes[id+'_liked']=true; }
+  saveDB(); render();
+}
+function addComment(id){
+  var inp = document.getElementById('cmt-'+id);
+  if(!inp) return;
+  var t = inp.value.trim();
+  if(t===""){ alert('Type comment'); return; }
+  if(!DB.comments[id]) DB.comments[id]=[];
+  DB.comments[id].push({user:'You', text:t});
+  inp.value=""; saveDB(); render();
+}
+function actionRow(id, title, kind){
+  var likes = getLikes(id);
+  var cmts = getComments(id);
+  var h = '<div style="font-size:12px;color:#65676b;margin-top:8px">'+likes+' likes - '+cmts.length+' comments</div>';
+  h += '<div class="like-row"><span onclick="likePost('+id+')">👍 Like ('+likes+')</span><span onclick="document.getElementById(\'cmt-'+id+'\').focus()">💬 Comment ('+cmts.length+')</span><span onclick="sharePost(\''+kind+'\','+id+')">↗️ Share</span></div>';
+  for(var i=0;i<cmts.length;i++){ h += '<div class="cmt"><b>You</b><br>'+esc(cmts[i].text)+'</div>'; }
+  h += '<div style="display:flex;gap:8px;margin-top:8px"><input id="cmt-'+id+'" placeholder="Write a comment..."><button onclick="addComment('+id+')" style="background:#1877f2;color:#fff;border:none;padding:0 16px;border-radius:20px">Send</button></div>';
+  var wa = "https://wa.me/"+OWNER_WA+"?text="+encodeURIComponent("Hello, I like your "+kind+": "+title);
+  h += '<div style="display:flex;gap:8px;margin-top:8px"><a href="'+wa+'" target="_blank" style="flex:1;text-align:center;background:#25D366;color:#fff;padding:10px;border-radius:20px;text-decoration:none;font-weight:700">💬 WhatsApp</a><a href="tel:'+OWNER_PHONE+'" style="flex:1;text-align:center;background:#000;color:#fff;padding:10px;border-radius:20px;text-decoration:none;font-weight:700">📞 Call</a></div>';
+  return h;
+}
+function videoCard(v){
+  var player=""; var dl="";
+  if(v.type==="upload"){ player='<video src="'+v.url+'" controls class="vid"></video>'; dl='<a href="'+v.url+'" download="'+v.fileName+'" class="dl">⬇️ DOWNLOAD VIDEO</a>'; }
+  else if(v.url.indexOf("tiktok.com")!==-1){ player='<a href="'+v.url+'" target="_blank" style="display:block;background:#000;color:#fff;text-align:center;padding:30px;border-radius:10px">OPEN TIKTOK</a>'; dl='<a href="'+v.url+'" target="_blank" class="dl">OPEN TIKTOK</a>'; }
+  else { player='<iframe src="'+getEmbed(v.url)+'" class="vid" allowfullscreen></iframe>'; dl='<a href="'+v.url+'" target="_blank" class="dl">OPEN ON YOUTUBE</a>'; }
+  return '<div class="fb-card"><b>🎬 VIDEO:</b> '+esc(v.title)+'<br><br>'+player+dl+actionRow(v.id, v.title, 'Video')+'<br><button class="btn btn-red" onclick="deleteVideo('+v.id+')">Delete</button></div>';
+}
+function imageCard(im){
+  var dl='<a href="'+im.url+'" download="'+im.fileName+'" class="dl">⬇️ DOWNLOAD IMAGE</a>';
+  if(im.type==="link") dl='<a href="'+im.url+'" target="_blank" class="dl">OPEN IMAGE</a>';
+  return '<div class="fb-card"><b>🖼️ IMAGE:</b> '+esc(im.title)+'<br><br><img src="'+im.url+'" class="img">'+dl+actionRow(im.id, im.title, 'Image')+'<br><button class="btn btn-red" onclick="deleteImage('+im.id+')">Delete</button></div>';
+}
+function bizCard(b){
+  return '<div class="fb-card"><b>🛒 BIZ:</b> '+esc(b.name)+'<br><small>'+esc(b.address)+'</small><br><p>'+esc(b.desc)+'</p><b>'+esc(b.price)+'</b>'+actionRow(b.id, b.name, 'Business')+'</div>';
+}
+function render(){
+  var all=[];
+  for(var i=0;i<DB.videos.length;i++) all.push({t:DB.videos[i].id, k:'v', d:DB.videos[i]});
+  for(var j=0;j<DB.images.length;j++) all.push({t:DB.images[j].id, k:'i', d:DB.images[j]});
+  for(var k=0;k<DB.biz.length;k++) all.push({t:DB.biz[k].id, k:'b', d:DB.biz[k]});
+  all.sort(function(a,b){ return b.t-a.t; });
+  var h="";
+  for(var x=0;x<all.length;x++){
+    if(all[x].k==='v') h+=videoCard(all[x].d);
+    if(all[x].k==='i') h+=imageCard(all[x].d);
+    if(all[x].k==='b') h+=bizCard(all[x].d);
+  }
+  if(h==="") h='<div class="fb-card" style="text-align:center">No posts yet - Post Image / Video / Business, e go show here!</div>';
+  document.getElementById('homeFeed').innerHTML=h;
+  var ih=""; for(var ii=0;ii<DB.images.length;ii++) ih+=imageCard(DB.images[ii]);
+  document.getElementById('imageFeed').innerHTML=ih||'<div class="fb-card">No images yet</div>';
+  var vh=""; for(var vv=0;vv<DB.videos.length;vv++) vh+=videoCard(DB.videos[vv]);
+  document.getElementById('videoFeed').innerHTML=vh||'<div class="fb-card">No videos yet</div>';
+  var bh=""; for(var bb=0;bb<DB.biz.length;bb++) bh+=bizCard(DB.biz[bb]);
+  document.getElementById('bizList').innerHTML=bh||'<div class="fb-card">No business yet</div>';
+  var fh=""; for(var f=0;f<DB.biz.length;f++) fh+='<div class="fb-card"><b>'+esc(DB.biz[f].name)+'</b></div>';
+  document.getElementById('followList').innerHTML=fh||'<div class="fb-card">No users</div>';
+  var ch=""; for(var c=0;c<DB.chat.length;c++) ch+='<div style="padding:8px;border-bottom:1px solid #eee"><b>You</b>: '+esc(DB.chat[c].text)+'</div>';
+  if(ch!=="") document.getElementById('chatBox').innerHTML=ch;
+}
+function previewImage(input){
+  var file=input.files[0]; if(!file) return;
+  tempImageName=file.name;
+  var r=new FileReader(); r.onload=function(ev){ tempImage=ev.target.result; document.getElementById('imgPreview').innerHTML='<img src="'+tempImage+'" class="img"><p class="small">Ready - Tap UPLOAD</p>'; }; r.readAsDataURL(file);
+}
+function previewVideo(input){
+  var file=input.files[0]; if(!file) return;
+  if(file.size>20*1024*1024){ alert('Video too big! Max 20MB'); input.value=""; return; }
+  tempVideoName=file.name;
+  var r=new FileReader(); r.onload=function(ev){ tempVideo=ev.target.result; document.getElementById('vPreview').innerHTML='<video src="'+tempVideo+'" controls class="vid"></video><p class="small">Ready - Tap UPLOAD</p>'; }; r.readAsDataURL(file);
+}
+function uploadImage(){
+  var t=document.getElementById('imgTitle').value;
+  if(t===""){ alert('Put Title'); return; }
+  if(tempImage===""){ alert('Pick image first'); return; }
+  if(tempImage.length>3000000){ alert('Image too big! Pick smaller'); return; }
+  DB.images.unshift({id:Date.now(), title:t, url:tempImage, type:"upload", fileName:tempImageName});
+  saveDB(); render(); go('home'); alert('Image Posted! E show for HOME!');
+}
+function postImageLink(){
+  var t=document.getElementById('imgTitle').value; var u=document.getElementById('imgUrl').value;
+  if(t===""||u===""){ alert('Put Title + Link'); return; }
+  DB.images.unshift({id:Date.now(), title:t, url:u, type:"link", fileName:"image.jpg"});
+  saveDB(); render(); go('home'); alert('Image Posted for HOME!');
+}
+function deleteImage(id){ if(confirm('Delete image?')){ var nb=[]; for(var i=0;i<DB.images.length;i++){ if(DB.images[i].id!==id) nb.push(DB.images[i]); } DB.images=nb; saveDB(); render(); } }
+function uploadVideo(){
+  var t=document.getElementById('vTitle').value;
+  if(t===""){ alert('Put Title'); return; }
+  if(tempVideo===""){ alert('Pick video first'); return; }
+  if(tempVideo.length>4000000){ alert('Video too big for save. Use YouTube link.'); return; }
+  DB.videos.unshift({id:Date.now(), title:t, url:tempVideo, cat:"Business", type:"upload", fileName:tempVideoName});
+  saveDB(); render(); go('home'); alert('Video Posted! E show for HOME!');
+}
+function postVideoLink(){
+  var t=document.getElementById('vTitle').value; var u=document.getElementById('vUrl').value;
+  if(t===""||u===""){ alert('Put Title + Link'); return; }
+  DB.videos.unshift({id:Date.now(), title:t, url:u, cat:"Business", type:"link"});
+  saveDB(); render(); go('home'); alert('Video Posted for HOME!');
+}
+function deleteVideo(id){ if(confirm('Delete video?')){ var nb=[]; for(var i=0;i<DB.videos.length;i++){ if(DB.videos[i].id!==id) nb.push(DB.videos[i]); } DB.videos=nb; saveDB(); render(); } }
+function sharePost(kind,id){
+  var txt="See this on Dragon App";
+  if(kind==='video'){ for(var i=0;i<DB.videos.length;i++){ if(DB.videos[i].id===id) txt="Watch Video: "+DB.videos[i].title; } }
+  if(kind==='image'){ for(var j=0;j<DB.images.length;j++){ if(DB.images[j].id===id) txt="See Image: "+DB.images[j].title; } }
+  prompt("Copy & Share", txt);
+}
+function createBiz(){
+  var name=document.getElementById('bName').value; var phone=document.getElementById('bPhone').value;
+  if(name===""||phone===""){ alert('Fill Name + Phone'); return; }
+  DB.biz.unshift({id:Date.now(), name:name, address:document.getElementById('bAddress').value, phone:phone, desc:document.getElementById('bDesc').value, price:document.getElementById('bPrice').value});
+  saveDB(); render(); go('home'); alert('Business Created! E show for HOME!');
+}
+function doSearch(){
+  var q=document.getElementById('q').value.toLowerCase(); var res=document.getElementById('searchRes');
+  if(q===""){ res.innerHTML=""; return; }
+  var h="";
+  for(var i=0;i<DB.biz.length;i++){ if(DB.biz[i].name.toLowerCase().indexOf(q)!==-1) h+='<div class="fb-card"><b>'+esc(DB.biz[i].name)+'</b></div>'; }
+  res.innerHTML=h||'<div class="fb-card">No result</div>';
+}
+function sendChat(){
+  var t=document.getElementById('chatInput').value; if(t==="") return;
+  DB.chat.push({text:t}); document.getElementById('chatInput').value=""; saveDB(); render();
+}
+function adminLogin(){
+  if(document.getElementById('adminPass').value!=='2026'){ document.getElementById('adminErr').innerText='Wrong! 2026'; return; }
+  document.getElementById('adminLoginCard').style.display='none'; document.getElementById('adminPanel').style.display='block'; render();
+}
+function deleteBiz(id){ if(confirm('Delete?')){ var nb=[]; for(var i=0;i<DB.biz.length;i++){ if(DB.biz[i].id!==id) nb.push(DB.biz[i]); } DB.biz=nb; saveDB(); render(); } }
+
+// START - NO Firebase, NO fetch, NO external link at start
+if(DB.videos.length===0 && DB.images.length===0 && DB.biz.length===0){
+  DB.images.push({id:Date.now()-2, title:"Welcome - Dragon Hoodie", url:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&q=80", type:"link", fileName:"hoodie.jpg"});
+  DB.videos.push({id:Date.now()-1, title:"Welcome - Steve POS Store Warri", url:"https://www.youtube.com/embed/dQw4w9WgXcQ", cat:"Business", type:"link"});
+}
+render();
+go('home');
+</script>
+</body>
+</html>
